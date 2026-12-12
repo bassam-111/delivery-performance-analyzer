@@ -34,6 +34,11 @@ def load_deliveries(path: Path) -> pd.DataFrame:
 
 def summarize(df: pd.DataFrame, as_of: pd.Timestamp) -> dict:
     completed = df[df["status"] == "completed"].copy()
+    # Completed rows with no completion date carry no evidence about
+    # timeliness: exclude them from on-time/late maths, count them
+    # separately instead of silently treating NaN delay as late.
+    incomplete_completed = completed[completed["completed_date"].isna()]
+    completed = completed[completed["completed_date"].notna()].copy()
     completed["delay_days"] = (
         completed["completed_date"] - completed["due_date"]
     ).dt.days
@@ -48,7 +53,9 @@ def summarize(df: pd.DataFrame, as_of: pd.Timestamp) -> dict:
     late = completed[~completed["on_time"]]
     return {
         "total": len(df),
-        "completed": len(completed),
+        "completed": len(completed) + len(incomplete_completed),
+        "completed_with_date": len(completed),
+        "incomplete_completed": len(incomplete_completed),
         "open": len(open_tasks),
         "on_time_rate": round(completed["on_time"].mean() * 100, 1)
         if len(completed) else 0.0,
@@ -64,6 +71,8 @@ def summarize(df: pd.DataFrame, as_of: pd.Timestamp) -> dict:
 
 def breakdown(df: pd.DataFrame, group_col: str) -> pd.DataFrame:
     completed = df[df["status"] == "completed"].copy()
+    # As in summarize(): no completion date = no timeliness evidence.
+    completed = completed[completed["completed_date"].notna()].copy()
     completed["delay_days"] = (
         completed["completed_date"] - completed["due_date"]
     ).dt.days
@@ -84,16 +93,20 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, default=DEFAULT_INPUT)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
-    parser.add_argument("--as-of", default="2026-10-20",
-                        help="Reference date for overdue/at-risk flags.")
+    parser.add_argument("--as-of", default=None,
+                        help="Reference date for overdue/at-risk flags "
+                             "(default: today).")
     args = parser.parse_args()
 
     df = load_deliveries(args.input)
-    as_of = pd.Timestamp(args.as_of)
+    as_of = pd.Timestamp(args.as_of) if args.as_of else pd.Timestamp.today().normalize()
     summary = summarize(df, as_of)
 
     print(f"Deliveries analyzed: {summary['total']}")
     print(f"Completed: {summary['completed']} | Open: {summary['open']}")
+    if summary["incomplete_completed"]:
+        print(f"Completed with no completion date (excluded from on-time "
+              f"rate): {summary['incomplete_completed']}")
     print(f"On-time rate (completed tasks): {summary['on_time_rate']}%")
     print(f"Average delay on late tasks: {summary['avg_late_days']} days")
     print(f"Overdue open tasks: {summary['overdue_open']}")
