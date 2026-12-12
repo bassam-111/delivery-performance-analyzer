@@ -66,3 +66,11 @@ Ahmed Noor                5              4             0.6         80.0
 
 Tested 2026-11-04: `python analyzer.py` exits 0 and writes both
 report CSVs to `output/`.
+
+## Tests
+
+2 tests in `tests/`. Run:
+
+```bash
+python -m pytest -q
+```
