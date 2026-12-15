@@ -7,7 +7,7 @@ per-client and per-owner breakdowns saved as CSV files.
 Usage:
     python analyzer.py
     python analyzer.py --input data/deliveries.csv --output-dir output
-    python analyzer.py --as-of 2026-10-20
+    python analyzer.py --as-of 2027-01-19
 
 Only completed tasks count toward the on-time rate. Open tasks past
 their due date are flagged as overdue; open tasks due within 2 days

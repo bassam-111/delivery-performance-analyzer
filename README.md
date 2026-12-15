@@ -31,12 +31,12 @@ reporting. No external services, no claimed expertise beyond that.
 pip install -r requirements.txt
 python analyzer.py
 # Or with your own file and reference date:
-python analyzer.py --input data/deliveries.csv --as-of 2026-10-20
+python analyzer.py --input data/deliveries.csv --as-of 2027-01-19
 ```
 
 ## Sample output
 
-Using the bundled sample data (reference date 2026-10-20):
+Using the bundled sample data (reference date 2027-01-19):
 
 ```
 Deliveries analyzed: 20
@@ -47,9 +47,9 @@ Overdue open tasks: 3
 At-risk open tasks (due within 2 days): 0
 
 Overdue:
-  - #4 Shipment schedule update (Northwind Traders, due 2026-10-10)
-  - #9 Warehouse handover note (Bluepeak Logistics, due 2026-10-11)
-  - #16 Promo campaign tracker (Acme Retail, due 2026-10-17)
+  - #4 Shipment schedule update (Northwind Traders, due 2027-01-09)
+  - #9 Warehouse handover note (Bluepeak Logistics, due 2027-01-10)
+  - #16 Promo campaign tracker (Acme Retail, due 2027-01-16)
 
 Per-client summary:
             client  completed_tasks  on_time_tasks  avg_delay_days  on_time_pct
